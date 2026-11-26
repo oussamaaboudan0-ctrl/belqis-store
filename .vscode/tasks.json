@@ -1,0 +1,18 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "dev",
+			"type": "shell",
+			"command": "npm run dev",
+			"isBackground": true,
+			"group": "build"
+		},
+		{
+			"label": "seed-admin",
+			"type": "shell",
+			"command": "npm run seed",
+			"group": "build"
+		}
+	]
+}

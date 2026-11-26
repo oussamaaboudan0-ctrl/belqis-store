@@ -1,0 +1,34 @@
+import NextAuth from 'next-auth';
+import { NextResponse } from 'next/server';
+import { authConfig } from '@/lib/auth.config';
+
+const { auth } = NextAuth(authConfig);
+
+/**
+ * 1. Admin protection (the `authorized` callback in auth.config redirects visitors who are not logged in).
+ * 2. Language URLs: French lives at /…, Arabic at /ar/… (rewritten to the same routes with a locale header).
+ */
+export default auth((req) => {
+  const { pathname } = req.nextUrl;
+  const headers = new Headers(req.headers);
+
+  if (pathname === '/ar' || pathname.startsWith('/ar/')) {
+    const stripped = pathname.slice(3) || '/';
+    const url = req.nextUrl.clone();
+    url.pathname = stripped;
+
+    // The admin area is French-only and must never be reachable under /ar.
+    if (stripped.startsWith('/admin') || stripped.startsWith('/api')) return NextResponse.redirect(url);
+
+    headers.set('x-belqis-locale', 'ar');
+    return NextResponse.rewrite(url, { request: { headers } });
+  }
+
+  // Always overwrite: a client must not be able to choose the locale through this header.
+  headers.set('x-belqis-locale', 'fr');
+  return NextResponse.next({ request: { headers } });
+});
+
+export const config = {
+  matcher: ['/((?!api|_next/static|_next/image|.*\\..*).*)'],
+};
